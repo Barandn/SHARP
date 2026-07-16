@@ -1,0 +1,2 @@
+# Optional export-only dependencies. Runtime SHARP inference does not require these.
+coremltools==9.0

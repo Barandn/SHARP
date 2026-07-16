@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SHARP — Local Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Sora:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/styles.css?v=safari1" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+
+    <header class="top">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">SHARP</span>
+      </div>
+      <div class="meta" id="deviceMeta">checking device…</div>
+    </header>
+
+    <main>
+      <section class="stage" id="uploadStage">
+        <div class="hero">
+          <p class="eyebrow">Apple Core ML · local inference</p>
+          <h1>One photo.<br />A walkable scene.</h1>
+          <p class="lede">
+            Drop a still image. SHARP rebuilds it as colored 3D Gaussians you can fly through with
+            WASD.
+          </p>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <input id="fileInput" type="file" accept="image/*,.heic,.HEIC" hidden />
+          <div class="drop-inner" id="dropInner">
+            <div class="drop-icon" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <path
+                  d="M18 7v14M18 7l-5 5M18 7l5 5M8 24.5V27a2 2 0 002 2h16a2 2 0 002-2v-2.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <p class="drop-title">Drop an image here</p>
+            <p class="drop-sub">or click to browse · JPG, PNG, HEIC, WebP</p>
+          </div>
+          <img id="previewImage" class="preview-image" alt="Selected input" hidden />
+        </label>
+
+        <div class="actions">
+          <button id="runBtn" class="btn primary" type="button" disabled>Synthesize 3D</button>
+          <button id="clearBtn" class="btn ghost" type="button" hidden>Clear</button>
+          <label class="btn ghost ply-open" for="plyInput">Open existing .ply</label>
+          <input id="plyInput" type="file" accept=".ply,application/octet-stream" hidden />
+          <button id="lastBtn" class="btn ghost" type="button" hidden>Open last result</button>
+        </div>
+
+        <p class="status" id="statusText" role="status"></p>
+        <div class="progress" id="progress" hidden>
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </section>
+
+      <section class="viewer-stage" id="viewerStage" hidden>
+        <div class="viewer-shell">
+          <div id="viewer" class="viewer" tabindex="0"></div>
+          <div class="viewer-loading" id="viewerLoading" hidden>Loading splat…</div>
+          <aside class="look-bar" id="lookBar">
+            <div class="look-head">
+              <span>Look</span>
+              <button id="resetLookBtn" class="look-reset" type="button">Reset</button>
+            </div>
+
+            <label class="look-row">
+              <span>Brightness</span>
+              <input id="lookBrightness" type="range" min="0.4" max="2.2" step="0.01" value="1" />
+            </label>
+            <label class="look-row">
+              <span>Contrast</span>
+              <input id="lookContrast" type="range" min="0.5" max="1.8" step="0.01" value="1" />
+            </label>
+            <label class="look-row">
+              <span>Saturation</span>
+              <input id="lookSaturation" type="range" min="0" max="2" step="0.01" value="1" />
+            </label>
+            <label class="look-row">
+              <span>Warmth</span>
+              <input id="lookWarmth" type="range" min="-1" max="1" step="0.01" value="0" />
+            </label>
+            <label class="look-row">
+              <span>Tint</span>
+              <input id="lookTint" type="range" min="-1" max="1" step="0.01" value="0" />
+            </label>
+            <label class="look-row">
+              <span>Opacity</span>
+              <input id="lookOpacity" type="range" min="0.15" max="1" step="0.01" value="1" />
+            </label>
+            <label class="look-row">
+              <span>Softness</span>
+              <input id="lookSoftness" type="range" min="0" max="1.2" step="0.01" value="0.3" />
+            </label>
+            <label class="look-row">
+              <span>Falloff</span>
+              <input id="lookFalloff" type="range" min="0" max="1" step="0.01" value="1" />
+            </label>
+            <label class="look-row">
+              <span>Sharpness</span>
+              <input id="lookSharpness" type="range" min="0.6" max="2.2" step="0.01" value="1" />
+            </label>
+
+            <div class="look-swatches">
+              <span>Environment</span>
+              <div class="swatch-row" id="envSwatches">
+                <button type="button" class="swatch is-active" data-bg="#06080b" title="Darkroom" style="--sw:#06080b"></button>
+                <button type="button" class="swatch" data-bg="#111827" title="Slate" style="--sw:#111827"></button>
+                <button type="button" class="swatch" data-bg="#1c1410" title="Warm dark" style="--sw:#1c1410"></button>
+                <button type="button" class="swatch" data-bg="#e8e2d6" title="Paper" style="--sw:#e8e2d6"></button>
+                <button type="button" class="swatch" data-bg="#8fbf9f" title="Mint" style="--sw:#8fbf9f"></button>
+                <button type="button" class="swatch" data-bg="#000000" title="Black" style="--sw:#000000"></button>
+              </div>
+            </div>
+          </aside>
+          <div class="viewer-overlay">
+            <div class="viewer-copy">
+              <p class="eyebrow">Walkthrough</p>
+              <h2>Explore the scene</h2>
+              <p class="hint">
+                <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · mouse look ·
+                <kbd>Shift</kbd> faster · <kbd>R</kbd> reset
+              </p>
+            </div>
+            <div class="viewer-stats" id="resultStats"></div>
+            <div class="viewer-actions">
+              <button id="resetViewBtn" class="btn ghost" type="button">Reset view</button>
+              <button id="againBtn" class="btn ghost" type="button">New image</button>
+              <a id="downloadBtn" class="btn primary" href="#" hidden>Download .ply</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+          "@sparkjsdev/spark": "https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@0.1.10/dist/spark.module.js"
+        }
+      }
+    </script>
+    <script type="module" src="/static/app.js?v=safari1"></script>
+  </body>
+</html>
